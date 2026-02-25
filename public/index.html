@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MotoX Pro – Inventory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 40 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <ellipse cx="8" cy="22" rx="6" ry="6" stroke="#f97316" stroke-width="2.5"/>
+          <ellipse cx="32" cy="22" rx="6" ry="6" stroke="#f97316" stroke-width="2.5"/>
+          <path d="M14 22 L18 10 L28 10 L32 22" stroke="#f97316" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
+          <path d="M18 10 L22 4 L26 10" stroke="#f97316" stroke-width="2" fill="none" stroke-linejoin="round"/>
+          <path d="M4 16 L14 14" stroke="#f97316" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-name">MotoX <span class="brand-accent">Pro</span></span>
+      </div>
+      <div class="header-tagline">Inventory Management</div>
+      <button class="btn btn-primary" id="addProductBtn">+ Add Product</button>
+    </div>
+  </header>
+
+  <!-- STATS BAR -->
+  <div class="stats-bar">
+    <div class="stat-card">
+      <span class="stat-value" id="statTotal">–</span>
+      <span class="stat-label">Total Products</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-value" id="statItems">–</span>
+      <span class="stat-label">Items in Stock</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-value" id="statLow">–</span>
+      <span class="stat-label">Low Stock (&lt;10)</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-value" id="statValue">–</span>
+      <span class="stat-label">Total Value</span>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <main class="main-content">
+    <!-- CONTROLS -->
+    <div class="controls-row">
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" stroke-width="1.8"/><path d="M13 13L17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <input type="text" id="searchInput" class="search-input" placeholder="Search products, SKU…" />
+      </div>
+      <select id="categoryFilter" class="filter-select">
+        <option value="all">All Categories</option>
+      </select>
+      <div class="view-toggle">
+        <button class="view-btn active" id="gridViewBtn" title="Grid view">
+          <svg viewBox="0 0 18 18" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="11" y="1" width="6" height="6" rx="1"/><rect x="1" y="11" width="6" height="6" rx="1"/><rect x="11" y="11" width="6" height="6" rx="1"/></svg>
+        </button>
+        <button class="view-btn" id="listViewBtn" title="List view">
+          <svg viewBox="0 0 18 18" fill="currentColor"><rect x="1" y="2" width="16" height="2.5" rx="1"/><rect x="1" y="7.5" width="16" height="2.5" rx="1"/><rect x="1" y="13" width="16" height="2.5" rx="1"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- PRODUCT GRID / LIST -->
+    <div id="productGrid" class="product-grid"></div>
+    <div id="emptyState" class="empty-state hidden">
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="32" cy="32" r="28" stroke="#374151" stroke-width="2"/><path d="M22 32h20M32 22v20" stroke="#6b7280" stroke-width="2.5" stroke-linecap="round"/></svg>
+      <p>No products found</p>
+    </div>
+  </main>
+
+  <!-- ADD / EDIT MODAL -->
+  <div class="modal-overlay hidden" id="productModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">Add Product</h2>
+        <button class="modal-close" id="modalClose" aria-label="Close">&times;</button>
+      </div>
+      <form id="productForm" class="modal-form" novalidate>
+        <input type="hidden" id="productId" />
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fname">Product Name *</label>
+            <input type="text" id="fname" placeholder="e.g. KTM 450 SX-F" required />
+          </div>
+          <div class="form-group">
+            <label for="fsku">SKU *</label>
+            <input type="text" id="fsku" placeholder="e.g. BIKE-001" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fcategory">Category *</label>
+            <input type="text" id="fcategory" placeholder="e.g. Bikes" list="categoryList" required />
+            <datalist id="categoryList"></datalist>
+          </div>
+          <div class="form-group">
+            <label for="fprice">Price (€) *</label>
+            <input type="number" id="fprice" min="0" step="0.01" placeholder="0.00" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fquantity">Quantity *</label>
+            <input type="number" id="fquantity" min="0" step="1" placeholder="0" required />
+          </div>
+        </div>
+        <div class="form-group full-width">
+          <label for="fdescription">Description</label>
+          <textarea id="fdescription" rows="3" placeholder="Short product description…"></textarea>
+        </div>
+        <div id="formError" class="form-error hidden"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="cancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveBtn">Save Product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- DELETE CONFIRM MODAL -->
+  <div class="modal-overlay hidden" id="deleteModal">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2>Delete Product</h2>
+        <button class="modal-close" id="deleteModalClose" aria-label="Close">&times;</button>
+      </div>
+      <p class="delete-msg">Are you sure you want to delete <strong id="deleteProductName"></strong>? This action cannot be undone.</p>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="deleteCancelBtn">Cancel</button>
+        <button class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
